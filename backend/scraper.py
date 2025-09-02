@@ -131,7 +131,7 @@ def _process_and_create_paper(db: Session, result: arxiv.Result):
             pass
         return None
 
-def scrape_until_new(min_new_papers: int = 1, max_to_check: int = 100):
+def scrape_until_new(min_new_papers: int = 20, max_to_check: int = 100):
     print(f"Starting scrape: looking for {min_new_papers} new papers, max {max_to_check} to check")
     
     # 使用集合来跟踪已经检查过的论文ID，避免重复处理
