@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+sqlalchemy
+requests
+python-multipart
+openai
+python-dotenv
+pydantic
+pymupdf
+PyMuPDF
+arxiv
+frontend
+tools
+Pillow
