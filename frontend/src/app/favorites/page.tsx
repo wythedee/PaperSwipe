@@ -20,7 +20,7 @@ export default function FavoritesPage() {
     const fetchFavorites = async () => {
       setLoading(true);
       try {
-        const response = await fetch('http://127.0.0.1:8002/papers/?is_favorite=true', { cache: 'no-store' });
+        const response = await fetch('http://127.0.0.1:8002/papers/all?is_favorite=true', { cache: 'no-store' });
         const data = await response.json();
         setPapers(data);
       } catch (error) {
@@ -30,6 +30,16 @@ export default function FavoritesPage() {
     };
 
     fetchFavorites();
+
+    const handleFocus = () => {
+        fetchFavorites();
+    };
+
+    window.addEventListener('focus', handleFocus);
+
+    return () => {
+        window.removeEventListener('focus', handleFocus);
+    };
   }, []);
 
   return (

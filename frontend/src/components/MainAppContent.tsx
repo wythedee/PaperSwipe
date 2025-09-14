@@ -198,7 +198,13 @@ export default function MainAppContent() {
       );
     }
     if (isScraping) return <div className="flex items-center justify-center h-full w-full"><p className="text-lg text-black font-bold">Scraping the latest papers from Arxiv, please wait...</p></div>;
-    if (loading) return <div className="text-center"><p className="text-lg text-gray-100">Loading papers...</p></div>;
+    if (loading) return (
+      <div className="flex items-center justify-center h-full w-full">
+        <div className="bg-white rounded-lg shadow-lg p-8">
+          <p className="text-lg text-black font-bold">Loading papers...</p>
+        </div>
+      </div>
+    );
     if (!currentPaper) return <div className="text-center"><p className="text-lg text-gray-100">You've reviewed all available papers for now!</p></div>;
 
     return (
