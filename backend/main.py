@@ -84,7 +84,7 @@ def read_papers(db: Session = Depends(get_db)):
     if should_scrape:
         print("No unread papers found, triggering scraper...")
         try:
-            new_papers_count = scraper.scrape_until_new(min_new_papers=1, max_to_check=50)
+            new_papers_count = scraper.scrape_until_new(min_new_papers=20, max_to_check=50)
         except Exception as e:
             print(f"Scraping failed: {e}")
             # 如果爬取失败，重置时间戳允许下次重试
@@ -154,19 +154,41 @@ def ask_paper_ai(paper_id: int, request: AskRequest, db: Session = Depends(get_d
     context = f"AI Summary:\n{db_paper.ai_summary}\n\nOriginal Abstract:\n{db_paper.summary}"
     
     try:
-        # Prepare chat history for multi-turn conversation
+        # Prepare chat history with role normalization and system prompt first
         messages = []
+
+        # System instruction goes first
+        system_content = (
+            "You are an expert research assistant. Answer the user's question based on the provided "
+            "paper context and your general knowledge. Do not invent information; if you cannot answer, "
+            "state that. Be concise and helpful. Respond in Chinese.\n\nPaper Context:\n"
+            f"{context}"
+        )
+        messages.append({"role": "system", "content": system_content})
+
+        # Normalize incoming chat history: map 'ai' -> 'assistant'
         for msg in request.chat_history:
-            messages.append({"role": msg["role"], "content": msg["content"]})
-        
-        # Add system instruction and current question
-        messages.append({"role": "system", "content": f"You are an expert research assistant. Answer the user's question based on the provided paper context and your general knowledge. Do not invent information; if you cannot answer, state that. Be concise and helpful. Respond in Chinese.\n\nPaper Context:\n{context}"
-        })
+            role = msg.get("role")
+            content = msg.get("content", "")
+            if not content:
+                continue
+            if role == "ai" or role == "assistant":
+                mapped_role = "assistant"
+            elif role == "user":
+                mapped_role = "user"
+            elif role == "system":
+                mapped_role = "system"
+            else:
+                # Skip unknown roles to avoid provider errors
+                continue
+            messages.append({"role": mapped_role, "content": content})
+
+        # Add current user question at the end
         messages.append({"role": "user", "content": request.question})
 
         response = client.chat.completions.create(
-            model="gemini-2.5-flash", # Using the specified model
-            messages=messages
+            model="gemini-2.5-flash",  # Using the specified model
+            messages=messages,
         )
         return {"answer": response.choices[0].message.content}
     except Exception as e:
